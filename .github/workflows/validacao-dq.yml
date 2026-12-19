@@ -1,0 +1,23 @@
+name: Validação de Data Quality
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: entrega/validacao
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - name: Mini-case deve bloquear o pipeline
+        run: "! python pipeline.py"
+      - name: Cenário corrigido deve liberar o treino
+        run: python pipeline.py --corrigido
